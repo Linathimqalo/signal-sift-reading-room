@@ -736,10 +736,7 @@ export function TechFeedApp() {
     (article) => article.contentType === "Security advisory",
   );
 
-  function updateFilter<Key extends keyof typeof emptyFilters>(
-    key: Key,
-    value: FeedFilters[Key],
-  ) {
+  function updateFilter<Key extends keyof FeedFilters>(key: Key, value: FeedFilters[Key]) {
     setFilters((current) => ({ ...current, [key]: value }));
     setPage(0);
   }
