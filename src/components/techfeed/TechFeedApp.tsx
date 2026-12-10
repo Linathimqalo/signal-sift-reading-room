@@ -88,14 +88,24 @@ const defaultSettings: FeedSettings = {
   showDescriptions: true,
 };
 
-const emptyFilters = {
+type FeedFilters = {
+  query: string;
+  category: string;
+  sourceId: string;
+  contentType: string;
+  dateRange: string;
+  unreadOnly: boolean;
+  sortOrder: "newest" | "oldest";
+};
+
+const emptyFilters: FeedFilters = {
   query: "",
   category: "all",
   sourceId: "all",
   contentType: "all",
   dateRange: "all",
   unreadOnly: false,
-  sortOrder: "newest" as const,
+  sortOrder: "newest",
 };
 
 function formatTimestamp(value: string) {
@@ -592,7 +602,7 @@ export function TechFeedApp() {
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [settings, setSettings] = useState<FeedSettings>(defaultSettings);
   const [storageLoaded, setStorageLoaded] = useState(false);
-  const [filters, setFilters] = useState(emptyFilters);
+  const [filters, setFilters] = useState<FeedFilters>(emptyFilters);
   const [page, setPage] = useState(0);
   const [incidentExpandedId, setIncidentExpandedId] = useState("");
   const [sourceCategory, setSourceCategory] = useState("all");
@@ -620,22 +630,26 @@ export function TechFeedApp() {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       const parsed = saved ? (JSON.parse(saved) as Record<string, unknown>) : {};
-      if (Array.isArray(parsed.readIds)) {
-        setReadIds(parsed.readIds.filter((value): value is string => typeof value === "string"));
+      const savedReadIds = parsed["readIds"];
+      if (Array.isArray(savedReadIds)) {
+        setReadIds(savedReadIds.filter((value): value is string => typeof value === "string"));
       }
-      if (Array.isArray(parsed.bookmarkedIds)) {
+      const savedBookmarkedIds = parsed["bookmarkedIds"];
+      if (Array.isArray(savedBookmarkedIds)) {
         setBookmarkedIds(
-          parsed.bookmarkedIds.filter((value): value is string => typeof value === "string"),
+          savedBookmarkedIds.filter((value): value is string => typeof value === "string"),
         );
       }
-      if (Array.isArray(parsed.customSources)) {
+      const savedCustomSources = parsed["customSources"];
+      if (Array.isArray(savedCustomSources)) {
         setSources((current) => [
           ...current.filter((source) => source.curated),
-          ...parsed.customSources.filter(isCustomSource),
+          ...savedCustomSources.filter(isCustomSource),
         ]);
       }
-      if (typeof parsed.settings === "object" && parsed.settings !== null) {
-        const storedSettings = parsed.settings as Partial<FeedSettings>;
+      const savedSettings = parsed["settings"];
+      if (typeof savedSettings === "object" && savedSettings !== null) {
+        const storedSettings = savedSettings as Partial<FeedSettings>;
         setSettings({
           refreshIntervalMinutes:
             typeof storedSettings.refreshIntervalMinutes === "number" &&
@@ -724,7 +738,7 @@ export function TechFeedApp() {
 
   function updateFilter<Key extends keyof typeof emptyFilters>(
     key: Key,
-    value: (typeof emptyFilters)[Key],
+    value: FeedFilters[Key],
   ) {
     setFilters((current) => ({ ...current, [key]: value }));
     setPage(0);
@@ -793,7 +807,7 @@ export function TechFeedApp() {
   const SelectedIcon = selectedIcon;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="dark min-h-screen bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[224px] flex-col border-r border-border bg-background lg:flex">
         <div className="flex h-[66px] items-center gap-3 border-b border-border px-5">
           <span className="flex h-8 w-8 items-center justify-center border border-primary/30 bg-primary/10 text-primary">

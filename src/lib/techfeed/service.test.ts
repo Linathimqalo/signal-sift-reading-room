@@ -1,7 +1,42 @@
 import { describe, expect, it } from "vitest";
 
 import { mockArticles, mockIncidents } from "./mock-data";
-import { categories, contentTypes } from "./types";
+import { filterArticles } from "./service";
+import { categories, contentTypes, type Article } from "./types";
+
+const sortTestArticles: Article[] = [
+  {
+    id: "older",
+    title: "Older story",
+    sourceId: "sample",
+    sourceName: "Sample source",
+    publishedAt: "2026-01-01T00:00:00Z",
+    category: "Cloud",
+    description: "An older sample story.",
+    contentType: "News",
+    originalUrl: "https://example.test/older",
+  },
+  {
+    id: "newer",
+    title: "Newer story",
+    sourceId: "sample",
+    sourceName: "Sample source",
+    publishedAt: "2026-01-02T00:00:00Z",
+    category: "Cloud",
+    description: "A newer sample story.",
+    contentType: "News",
+    originalUrl: "https://example.test/newer",
+  },
+];
+
+const allArticleFilters = {
+  query: "",
+  category: "all",
+  sourceId: "all",
+  contentType: "all",
+  dateRange: "all",
+  unreadOnly: false,
+};
 
 describe("TechFeed sample data", () => {
   it("includes each requested news category", () => {
@@ -33,5 +68,27 @@ describe("TechFeed sample data", () => {
     expect(mockIncidents.every((incident) => "history" in incident && "status" in incident)).toBe(
       true,
     );
+  });
+});
+
+describe("article sort order", () => {
+  it("puts the newest article first when newest is selected", () => {
+    const articles = filterArticles(
+      sortTestArticles,
+      { ...allArticleFilters, sortOrder: "newest" },
+      new Set(),
+    );
+
+    expect(articles.map((article) => article.id)).toEqual(["newer", "older"]);
+  });
+
+  it("puts the oldest article first when oldest is selected", () => {
+    const articles = filterArticles(
+      sortTestArticles,
+      { ...allArticleFilters, sortOrder: "oldest" },
+      new Set(),
+    );
+
+    expect(articles.map((article) => article.id)).toEqual(["older", "newer"]);
   });
 });
